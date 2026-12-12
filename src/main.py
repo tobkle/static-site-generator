@@ -67,8 +67,8 @@ def generate_page(from_path, template_path, dest_path, basepath):
     # Replace the {{ Title }} and {{ Content }} placeholders in the template with the HTML and title you generated.
     template = template.replace("{{ Title }}", title)
     template = template.replace("{{ Content }}", content)
-    template = template.replace('href="/"', f'href="{basepath}"')
-    template = template.replace('src="/"', f'src="{basepath}"')
+    template = template.replace('href="/', f'href="{basepath}')
+    template = template.replace('src="/', f'src="{basepath}')
 
     # Write the new full HTML page to a file at dest_path. Be sure to create any necessary directories if they don't exist.
     makedirs(path.dirname(dest_path), exist_ok=True)
