@@ -5,7 +5,7 @@ from shutil import copy, rmtree
 from block import markdown_to_html_node
 
 STATIC_DIR = "./static"
-PUBLIC_DIR = "./public"
+PUBLIC_DIR = "./docs"
 CONTENT_DIR = "./content"
 TEMPLATE_PATH = "./src/template.html"
 
@@ -44,7 +44,7 @@ def extract_title(markdown: str) -> str:
             return line.removeprefix("# ").strip()
     raise ValueError("No title found")
 
-def generate_page(from_path, template_path, dest_path):
+def generate_page(from_path, template_path, dest_path, basepath):
     # Print a message like "Generating page from from_path to dest_path using template_path".
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
@@ -66,14 +66,16 @@ def generate_page(from_path, template_path, dest_path):
 
     # Replace the {{ Title }} and {{ Content }} placeholders in the template with the HTML and title you generated.
     template = template.replace("{{ Title }}", title)
-    page = template.replace("{{ Content }}", content)
+    template = template.replace("{{ Content }}", content)
+    template = template.replace('href="/"', f'href="{basepath}"')
+    template = template.replace('src="/"', f'src="{basepath}"')
 
     # Write the new full HTML page to a file at dest_path. Be sure to create any necessary directories if they don't exist.
     makedirs(path.dirname(dest_path), exist_ok=True)
     with open(dest_path, "w", encoding="utf-8") as f:
-        f.write(page)
+        f.write(template)
 
-def generate_pages_recursive(source_dir, template_path, target_dir):
+def generate_pages_recursive(source_dir, template_path, target_dir, basepath):
     for entry in listdir(source_dir):
         source = path.join(source_dir, entry)
         target = path.join(target_dir, entry)
@@ -82,16 +84,21 @@ def generate_pages_recursive(source_dir, template_path, target_dir):
                 continue
             target = target.removesuffix(".md") + ".html"
             print(f"generating file:      {source} -> {target}")
-            generate_page(source, template_path, target)
+            generate_page(source, template_path, target, basepath)
         else:
             print(f"generating dir :      {source} -> {target}")
-            generate_pages_recursive(source, template_path, target)
+            generate_pages_recursive(source, template_path, target, basepath)
 
 def main() -> int:
+    basepath = "/"
+    if sys.argv[1] != "":
+        basepath = sys.argv[1]
+        print(f"basepath: {basepath}")
+
     if not prepare_public_directory():
         return 1
 
-    generate_pages_recursive(CONTENT_DIR, TEMPLATE_PATH, PUBLIC_DIR)
+    generate_pages_recursive(CONTENT_DIR, TEMPLATE_PATH, PUBLIC_DIR, basepath)
     return 0
 
 
